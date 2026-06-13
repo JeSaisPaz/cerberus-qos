@@ -1,0 +1,54 @@
+services:
+  jellyfin:
+    container_name: jellyfin
+    image: jellyfin/jellyfin:latest
+    restart: unless-stopped
+    user: "1000:1000"
+    ports:
+      - "8096:8096"
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,video,utility
+    volumes:
+      - "/mnt/DISK1/Containers/jellyfin/cache:/cache"
+      - "/mnt/DISK1/Containers/jellyfin/config:/config"
+      # Media folders
+      - "/mnt/DISK1/film:/media/disk1/film:ro"
+      - "/mnt/DISK1/filmvo:/media/disk1/filmvo:ro"
+      - "/mnt/DISK1/serie:/media/disk1/serie:ro"
+      - "/mnt/DISK1/serievo:/media/disk1/serievo:ro"
+      - "/mnt/DISK2/film:/media/disk2/film:ro"
+      - "/mnt/DISK2/filmvo:/media/disk2/filmvo:ro"
+      - "/mnt/DISK2/serie:/media/disk2/serie:ro"
+      - "/mnt/DISK2/serievo:/media/disk2/serievo:ro"
+      - "/mnt/DISK3/film:/media/disk3/film:ro"
+      - "/mnt/DISK3/filmvo:/media/disk3/filmvo:ro"
+      - "/mnt/DISK3/serie:/media/disk3/serie:ro"
+      - "/mnt/DISK3/serievo:/media/disk3/serievo:ro"
+      - "/mnt/DISK4/film:/media/disk4/film:ro"
+      - "/mnt/DISK4/filmvo:/media/disk4/filmvo:ro"
+      - "/mnt/DISK4/serie:/media/disk4/serie:ro"
+      - "/mnt/DISK4/serievo:/media/disk4/serievo:ro"
+    networks:
+      - proxy
+
+  cerberus-qos:
+    container_name: cerberus-qos
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - JELLYFIN_URL=http://jellyfin:8096
+      - JELLYFIN_API_KEY=YOUR_JELLYFIN_API_KEY_HERE # Generate this in Jellyfin Dashboard -> API Keys
+      - TOTAL_UPLOAD_LIMIT=15000000        # Your total Starlink upload capacity in bps (e.g. 15 Mbps)
+      - MIN_BITRATE_FLOOR=2500000          # The lowest bitrate allowed per user (e.g. 2.5 Mbps) to avoid unwatchable quality
+      - MAX_BITRATE_CAP=8000000            # The highest bitrate allowed per user (e.g. 8 Mbps) to save bandwidth
+      - PORT=8080                          # Internal companion port
+      - POLL_INTERVAL=15s                  # Polling interval to auto-heal session count in case a webhook is missed
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

@@ -1,0 +1,13 @@
+# Binaries
+test_bin
+test_bin.exe
+cerberus-qos
+
+# IDEs
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
